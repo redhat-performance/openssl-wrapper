@@ -83,7 +83,11 @@ export TOOLS_BIN
 usage()
 {
 	echo "Usage $1:"
-	echo add usage
+	echo "--run_time x: run tests for x seconds, default is ${run_time}"
+	echo "--threads y:  comma seprated list of the number of threads to run.  Default is"
+	echo "  1 to the number of cpus, 4 intervals."
+	echo "--testsi y: comma seprated list of tests to run, default is ${tests}."
+	echo "--usage: This usage message"
 	source $TOOLS_BIN/general_setup --usage
 	exit $E_USAGE
 }
@@ -184,7 +188,6 @@ execute_openssl()
 		for tst in $test_list; do
 			if [[ $to_use_pcp -eq 1 ]]; then
 				start_pcp_subset
-				echo iteration:${iteration},numthreads:${thrds}
 				results2pcp_multiple "iteration:${iteration},numthreads:${thrds}"
 			fi
 			if [[ $tst == rsa4096 ]]; then
@@ -201,20 +204,15 @@ execute_openssl()
 			if [[ $tst != "rsa4096" ]]; then
 				tst_out=$(echo $tst | sed "s/-/_/g")
 				value=$(grep -i ^"$tst " $file | rev | cut -d' ' -f 1 | rev | sed "s/k//g")
-				echo $tst_out:$value
 				results2pcp_multiple  "$tst_out:$value"
 			else
 				value=$(grep -i "^rsa " $file | rev | cut -d' ' -f 1 | rev)
-				echo decr $value
 				results2pcp_add_value "rsa4096_decr:$value"
 				value=$(grep -i "^rsa " $file | tr -s ' ' | rev | cut -d' ' -f 2 | rev)
-				echo encr $value
 				results2pcp_add_value "rsa4096_encr:$value"
 				value=$(grep -i "^rsa " $file | tr -s ' ' | rev | cut -d' ' -f 3 | rev)
-#				echo $verify value
 				results2pcp_add_value "rsa4096_verify:$value"
 				value=$(grep -i "^rsa " $file | tr -s ' ' | rev | cut -d' ' -f 4 | rev)
-				echo sign $value
 				results2pcp_add_value "rsa4096_sign:$value"
 				results2pcp_add_value_commit
 			fi
