@@ -25,7 +25,7 @@
 #
 
 #=================================================
-openssl_version="v1.00"
+openssl_wrapper_version="v1.00"
 test_name=openssl
 #=================================================
 results_file="results_${test_name}.csv"
@@ -86,7 +86,7 @@ usage()
 	echo "--run_time x: run tests for x seconds, default is ${run_time}"
 	echo "--threads y:  comma seprated list of the number of threads to run.  Default is"
 	echo "  1 to the number of cpus, 4 intervals."
-	echo "--testsi y: comma seprated list of tests to run, default is ${tests}."
+	echo "--tests y: comma seprated list of tests to run, default is ${tests}."
 	echo "--usage: This usage message"
 	source $TOOLS_BIN/general_setup --usage
 	exit $E_USAGE
@@ -353,5 +353,5 @@ fi
 $TOOLS_BIN/csv_to_json $to_json_flags --csv_file ${results_file} --output_file results_${test_name}.json
 $TOOLS_BIN/verify_results $to_verify_flags --schema_file $script_dir/results_schema.py --class_name openssl_Results --file results_${test_name}.json
 
-${TOOLS_BIN}/save_results --curdir $curdir --home_root $to_home_root --other_files "*_summary,run*log,test_results_report,${pcpdir}" --results $results_file --test_name $test_name --tuned_setting=$to_tuned_setting --version $openssl_version --user $to_user
+${TOOLS_BIN}/save_results --curdir $curdir --home_root $to_home_root --other_files "*_summary,run*log,test_results_report,${pcpdir}" --results $results_file --test_name $test_name --tuned_setting=$to_tuned_setting --version $openssl_wrapper_version --user $to_user
 exit $E_SUCCESS
