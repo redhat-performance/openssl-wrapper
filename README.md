@@ -64,7 +64,7 @@ The `openssl.sh` script performs the following workflow:
    - Uses `-evp` flag for all algorithms except rsa4096 (which uses direct mode).
    - Runs each algorithm for the configured duration (default: 60 seconds per algorithm).
    - Records start and end timestamps for each algorithm run.
-   - Skips thread/iteration combinations that already have output files (resume support).
+   - Skips thread/iteration combinations that already have output files.
    - Executes for specified number of iterations (`--iterations`).
 
 5. **Data Collection**:
