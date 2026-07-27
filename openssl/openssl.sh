@@ -204,20 +204,32 @@ execute_openssl()
 			if [[ $tst != "rsa4096" ]]; then
 				tst_out=$(echo $tst | sed "s/-/_/g")
 				value=$(grep -i ^"$tst " $file | rev | cut -d' ' -f 1 | rev | sed "s/k//g")
-				results2pcp_multiple  "$tst_out:$value"
+				if [[ $to_use_pcp -eq 1 ]]; then
+					results2pcp_multiple  "$tst_out:$value"
+				fi
 			else
 				value=$(grep -i "^rsa " $file | rev | cut -d' ' -f 1 | rev)
-				results2pcp_add_value "rsa4096_decr:$value"
+				if [[ $to_use_pcp -eq 1 ]]; then
+					results2pcp_add_value "rsa4096_decr:$value"
+				fi
 				value=$(grep -i "^rsa " $file | tr -s ' ' | rev | cut -d' ' -f 2 | rev)
-				results2pcp_add_value "rsa4096_encr:$value"
+				if [[ $to_use_pcp -eq 1 ]]; then
+					results2pcp_add_value "rsa4096_encr:$value"
+				fi
 				value=$(grep -i "^rsa " $file | tr -s ' ' | rev | cut -d' ' -f 3 | rev)
-				results2pcp_add_value "rsa4096_verify:$value"
+				if [[ $to_use_pcp -eq 1 ]]; then
+					results2pcp_add_value "rsa4096_verify:$value"
+				fi
 				value=$(grep -i "^rsa " $file | tr -s ' ' | rev | cut -d' ' -f 4 | rev)
-				results2pcp_add_value "rsa4096_sign:$value"
-				results2pcp_add_value_commit
+				if [[ $to_use_pcp -eq 1 ]]; then
+					results2pcp_add_value "rsa4096_sign:$value"
+					results2pcp_add_value_commit
+				fi
 			fi
-			reset_pcp_om
-			stop_pcp_subset
+			if [[ $to_use_pcp -eq 1 ]]; then
+				reset_pcp_om
+				stop_pcp_subset
+			fi
 		done
 	done
 }
@@ -237,7 +249,7 @@ create_csv_file()
 			end_time=$(grep "end_time_$test" results_1_iter_${thr}_threads.data | cut -d' ' -f 2  | tail -1 )
 			if [[ $test != "rsa4096" ]]; then
 				value=$(grep -i ^"$test " $files | rev | cut -d' ' -f 1 | rev | sed "s/k//g" | paste -sd '+' - | bc)
-				value=$(echo "$value/${to_times_to_run}" | bc)
+				value=$(echo "($value/${to_times_to_run})*1024" | bc)
 				echo $test_out,$thr,$value,$start_time,$end_time >> $results_file
 			else
 				value=$(grep -i "^rsa " $files | rev | cut -d' ' -f 1 | rev | paste -sd '+' - | bc)
@@ -353,5 +365,6 @@ fi
 $TOOLS_BIN/csv_to_json $to_json_flags --csv_file ${results_file} --output_file results_${test_name}.json
 $TOOLS_BIN/verify_results $to_verify_flags --schema_file $script_dir/results_schema.py --class_name openssl_Results --file results_${test_name}.json
 
+echo ${TOOLS_BIN}/save_results --curdir $curdir --home_root $to_home_root --other_files "*_summary,run*log,test_results_report,${pcpdir}" --results $results_file --test_name $test_name --tuned_setting=$to_tuned_setting --version $openssl_wrapper_version --user $to_user
 ${TOOLS_BIN}/save_results --curdir $curdir --home_root $to_home_root --other_files "*_summary,run*log,test_results_report,${pcpdir}" --results $results_file --test_name $test_name --tuned_setting=$to_tuned_setting --version $openssl_wrapper_version --user $to_user
 exit $E_SUCCESS
