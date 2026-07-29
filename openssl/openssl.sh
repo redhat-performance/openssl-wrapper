@@ -249,7 +249,7 @@ create_csv_file()
 			end_time=$(grep "end_time_$test" results_1_iter_${thr}_threads.data | cut -d' ' -f 2  | tail -1 )
 			if [[ $test != "rsa4096" ]]; then
 				value=$(grep -i ^"$test " $files | rev | cut -d' ' -f 1 | rev | sed "s/k//g" | paste -sd '+' - | bc)
-				value=$(echo "($value/${to_times_to_run})*1024" | bc)
+				value=$(echo "($value/${to_times_to_run})*1000" | bc)
 				echo $test_out,$thr,$value,$start_time,$end_time >> $results_file
 			else
 				value=$(grep -i "^rsa " $files | rev | cut -d' ' -f 1 | rev | paste -sd '+' - | bc)
